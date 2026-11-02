@@ -1,0 +1,52 @@
+# Unity가 자동 생성하는 폴더 (Git 제외)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Asset meta data 중 Unity가 자동 생성하는 것 (.meta 파일은 올려야 함)
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# IDE / 자동 생성 프로젝트 파일
+.vs/
+.vscode/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# 빌드 결과물
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# 크래시 / 로그
+sysinfo.txt
+crashlytics-build.properties
+
+# OS
+.DS_Store
+._*
