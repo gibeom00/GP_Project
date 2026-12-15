@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-// 게임 상태: 시작 대기 → 플레이 중 → 게임오버
-public enum GameState { Ready, Playing, GameOver }
+// 게임 상태: 시작 대기 → 플레이 중 ⇄ 일시정지 → 게임오버
+public enum GameState { Ready, Playing, Paused, GameOver }
 
 public class GameController : MonoBehaviour
 {
@@ -46,6 +46,11 @@ public class GameController : MonoBehaviour
             case GameState.Playing:
                 SurvivalTime += Time.deltaTime;
                 timeText.text = $"Time: {SurvivalTime:F1}s";
+                if (Keyboard.current.escapeKey.wasPressedThisFrame) Pause();
+                break;
+
+            case GameState.Paused:
+                if (Keyboard.current.escapeKey.wasPressedThisFrame) Resume();
                 break;
 
             case GameState.GameOver:
@@ -60,6 +65,22 @@ public class GameController : MonoBehaviour
     }
 
     void StartGame()
+    {
+        State = GameState.Playing;
+        Time.timeScale = 1f;
+        messagePanel.SetActive(false);
+    }
+
+    // Esc: 시간을 멈추고 안내 표시
+    void Pause()
+    {
+        State = GameState.Paused;
+        Time.timeScale = 0f;
+        ShowMessage("PAUSED\n\nPress Esc to resume");
+    }
+
+    // Esc 다시: 시간을 다시 흐르게 하고 안내 숨김
+    void Resume()
     {
         State = GameState.Playing;
         Time.timeScale = 1f;
