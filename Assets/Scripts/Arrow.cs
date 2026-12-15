@@ -13,6 +13,12 @@ public class Arrow : MonoBehaviour
         transform.right = direction;  // 화살 머리가 날아가는 쪽을 보게 돌림
     }
 
+    // 난이도에 따라 속도를 바꿀 때 사용
+    public void SetSpeed(float newSpeed)
+    {
+        speed = newSpeed;
+    }
+
     void Update()
     {
         transform.position += (Vector3)(direction * speed * Time.deltaTime);
