@@ -11,6 +11,13 @@ public class GameController : MonoBehaviour
     [SerializeField] private TMP_Text timeText;      // 왼쪽 위 생존 시간 글자
     [SerializeField] private GameObject messagePanel; // 시작/결과 안내 패널
     [SerializeField] private TMP_Text messageText;   // 패널 안의 글자
+    [SerializeField] private PlayerMove playerMove;  // 대시 쿨타임 표시용
+
+    // 조작법 안내 (시작 화면, 일시정지 화면에서 같이 씀)
+    private const string HowToPlay =
+        "<size=50%><color=#9BE15D>[WASD]</color> MOVE     " +
+        "<color=#9BE15D>[SPACE]</color> DASH     " +
+        "<color=#9BE15D>[ESC]</color> PAUSE</size>";
 
     private const string BestKey = "BestTime"; // 최고 기록 저장 이름
     private static bool restarted;             // R로 재시작했는지 (씬을 다시 불러와도 유지됨)
@@ -30,9 +37,14 @@ public class GameController : MonoBehaviour
             // 처음 켰을 때는 시작 화면에서 대기
             State = GameState.Ready;
             Time.timeScale = 0f; // 시작 전엔 시간을 멈춰 둠
-            ShowMessage($"ARROW SURVIVAL\n\nBest: {GetBest():F1}s\n\nPress Space to start");
+            ShowMessage(
+                "<size=170%><b><color=#9BE15D>ARROW SURVIVAL</color></b></size>\n" +
+                "<size=50%>DODGE. DASH. SURVIVE.</size>\n\n" +
+                HowToPlay + "\n\n" +
+                $"<size=60%>Best: {GetBest():F1}s</size>\n\n" +
+                "<color=#FFD54F>Press Space to start</color>");
         }
-        timeText.text = "Time: 0.0s";
+        UpdateHud();
     }
 
     void Update()
@@ -45,7 +57,7 @@ public class GameController : MonoBehaviour
 
             case GameState.Playing:
                 SurvivalTime += Time.deltaTime;
-                timeText.text = $"Time: {SurvivalTime:F1}s";
+                UpdateHud();
                 if (Keyboard.current.escapeKey.wasPressedThisFrame) Pause();
                 break;
 
@@ -76,7 +88,8 @@ public class GameController : MonoBehaviour
     {
         State = GameState.Paused;
         Time.timeScale = 0f;
-        ShowMessage("PAUSED\n\nPress Esc to resume");
+        ShowMessage("<size=150%><b>PAUSED</b></size>\n\n" + HowToPlay +
+                    "\n\n<color=#FFD54F>Press Esc to resume</color>");
     }
 
     // Esc 다시: 시간을 다시 흐르게 하고 안내 숨김
@@ -104,8 +117,20 @@ public class GameController : MonoBehaviour
             PlayerPrefs.Save();
         }
 
-        string recordLine = newRecord ? "NEW RECORD!" : $"Best: {best:F1}s";
-        ShowMessage($"GAME OVER\n\nTime: {SurvivalTime:F1}s\n{recordLine}\n\nPress R to restart");
+        string recordLine = newRecord ? "<color=#FFD54F><b>NEW RECORD!</b></color>" : $"Best: {best:F1}s";
+        ShowMessage("<size=170%><b><color=#FF5252>GAME OVER</color></b></size>\n\n" +
+                    $"Time: {SurvivalTime:F1}s\n{recordLine}\n\n" +
+                    "<color=#FFD54F>Press R to restart</color>");
+    }
+
+    // 왼쪽 위 글자: 시간, 최고 기록, 대시 상태
+    void UpdateHud()
+    {
+        float cd = playerMove.CooldownLeft;
+        string dashLine = cd > 0f
+            ? $"<color=#AAAAAA>DASH {cd:F1}s</color>"
+            : "<color=#9BE15D>DASH READY</color>";
+        timeText.text = $"Time: {SurvivalTime:F1}s\n<size=60%>Best: {GetBest():F1}s\n{dashLine}</size>";
     }
 
     float GetBest()
